@@ -26,6 +26,8 @@ These steps are required for a new environment.  It is probably easiest to use t
 - Install the yum packages R, cairo, cairo-devel
 - Run `Rscript R/install-packages.R` (Possibly it is necessary to set the `R_LIBS_USER` environment variable.)
 
+./trino/import/create_new_snapshot.sh https://c8n1.gbif.org:31843 X_TRINO_PASSWORD_X snapshot 20261001 iceberg.prod_b occurrence
+
 ### Steps for adding a new snapshot and then re-running the processing
 - This will only work on a Cloudera Manager managed gateway such as `c5gateway-vh` on which you should be able to `sudo -i -u hdfs` and find the code in `/home/hdfs/analytics/` (do a `git pull`)
 - Make sure Hadoop libraries and binaries (e.g. hive) are on your path
@@ -35,14 +37,14 @@ These steps are required for a new environment.  It is probably easiest to use t
 - Add the new snapshot name to the `hive/normalize/build_raw_scripts.sh` script, to the array hdfs_v1_snapshots. If the HDFS schema has changed you'll have to add a new array called e.g. hdfs_v2_snapshots and add logic to process that array at the bottom of the script (another loop).
 - Add the new snapshot name to `hive/normalize/create_occurrence_tables.sh` in the same way as above.
 - Add the new snapshot name to `hive/process/build_prepare_script.sh` in the same way as above.
-- Replace the last element of `temporalFacetSnapshots` in `R/graph/utils.R` with your new snapshot. Follow the formatting in use, e.g. `2015-01-19`
+- Add or replace the snapshot name at the end of `yearEnds` in `R/graph/utils.R`.
 - Make sure the version of EPSG used in the latest occurrence project pom.xml is the same as the one that the script `hive/normalize/create_tmp_interp_tables.sh` fetches. Do that by checking the pom.xml (hopefully still at: https://github.com/gbif/occurrence/blob/master/pom.xml) for the geotools.version. That version should be the same as what's in the shell script (at time of writing the geotools.version was 20.5 and the script line was `curl -L 'http://download.osgeo.org/webdav/geotools/org/geotools/gt-epsg-hsql/20.5/gt-epsg-hsql-20.5.jar' > /tmp/gt-epsg-hsql.jar`)
 - Set up additional geocode services (e.g. using UAT or Dev, or duplicates running in prod).  There need to be as many backends connections available as tasks will run in YARN.
 - From the root (analytics) directory you can now run the `build.sh` script to run all the HBase and Hive table building, build all the master CSV files, which are in turn processed down to per country/region CSVs and GeoTIFFs, then generate the maps and figures needed for the website and the country reports. Note that this will take up to 48 hours and is unfortunately error prone, so all steps could also be run individually. In any case it's probably best to run all parts of this script on a machine in the secretariat and ideally in a "screen" session. To run it all do:
 
 ```
 screen -L -S analytics
-./build.sh -interpretSnapshots -summarizeSnapshots -downloadCsvs -processCsvs -makeFigures
+./build_trino.sh https://c8n1.gbif.org:31843 X_TRINO_PASSWORD_X -registryStatistics -interpretSnapshots -summarizeSnapshots -downloadCsvs -processCsvs -makeFigures -queryDownloads
 ```
 
 (Detach from the screen with "^A d", reattach with `screen -x`.)

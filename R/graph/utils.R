@@ -5,15 +5,14 @@ rankFactors <- c("Unknown", "Higher taxon", "Genus", "Species", "Infraspecies")
 geospatialFactors <- c("Unknown", "Georeferenced", "CountryOnly")
 temporalFactors <- c("Unknown", "YearMonthDay", "YearMonth", "Year")
 
-# snapshots used in the temporal facets (e.g. collection year)
-# December/January snapshots:
-#
-# yearEnds <- c("20071219" "20081217" "20091216" "20101117" "20120118" "20121211" "20131220" "20150119" "20160104" "20161227" "20171222" "20190101" "20200101" "20210101" "20220101" "20230101" "20240101" "20241001" "20250101" "20250401" "20250701" "20251001" "20260101" "20260401" "20260701" 20261001)
-#               ..........                                             ..........                                             ..........                                                            ..........
-# Split into four
-temporalFacetSnapshots <- c("2007-12-19", "2015-01-19", "2021-01-01", "2026-10-01")
+# January snapshots used in the temporal facets (e.g. collection year).
+oldYearEnds <- c("2007-12-19", "2008-12-17", "2009-12-16", "2010-11-17", "2012-01-18", "2012-12-11", "2013-12-20", "2015-01-19", "2016-01-04", "2016-12-27")
+yearEnds <- c("2017-12-22", "2019-01-01", "2020-01-01", "2021-01-01", "2022-01-01", "2023-01-01", "2024-01-01", "2025-01-01", "2026-01-01", "2027-01-01")
+#              ^^^^^^^^^^                                ^^^^^^^^^^                                ^^^^^^^^^^                                ^^^^^^^^^^ ← Last one must be EITHER the January snapshot at the start of the year, OR the current snapshot (replacing the January one until next year).
+# Split into four, spread across 10 years.
+temporalFacetSnapshots <- tail(yearEnds, 10)[c(1, 4, 7, 10)]
 
-# minimum year to plot of year range charts
+# minimum year to plot on year range charts
 minPlotYear <- 1950
 
 # used to reduce record counts to counts per million, thousand etc
